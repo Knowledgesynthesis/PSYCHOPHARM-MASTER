@@ -1,7 +1,10 @@
 import type { Reference } from '@/types';
+import { centanafadine, centanafadineIndication, centanafadineSchedule } from './centanafadine';
 
 export const references: Reference[] = [
   // Labeling & regulatory
+  { id: centanafadine.labelRef, year: 2026, cite: `FDA. Simtriyo prescribing information: ${centanafadineIndication}. See sections 1, 2.4 and 4.`, url: centanafadine.labelUrl },
+  { id: centanafadine.scheduleRef, year: 2026, cite: `DEA. Centanafadine: ${centanafadineSchedule} (91 FR 68470).`, url: centanafadine.scheduleUrl },
   { id: 'fda-label', year: 2026, cite: 'FDA prescribing information (current versions via DailyMed / Drugs@FDA).', url: 'https://dailymed.nlm.nih.gov' },
   { id: 'fda-clozapine-rems-2025', year: 2025, cite: 'FDA Drug Safety Communication: FDA removes REMS for clozapine (REMS eliminated effective June 13, 2025; ANC monitoring per labeling continues). Aug 27, 2025.', url: 'https://www.fda.gov/drugs/drug-safety-and-availability/fda-removes-risk-evaluation-and-mitigation-strategy-rems-program-antipsychotic-drug-clozapine' },
   { id: 'fda-bup-dose-2024', year: 2024, cite: 'FDA. Recommended labeling changes for transmucosal buprenorphine for OUD: 24 mg/day is not a maximum dose (Federal Register, Dec 27, 2024; labels updated 2025).', url: 'https://www.fda.gov/drugs/drug-alerts-and-statements/fda-recommends-changes-labeling-transmucosal-buprenorphine-products-indicated-treat-opioid-use' },
@@ -21,7 +24,7 @@ export const references: Reference[] = [
   { id: 'fda-naloxone-otc-2023', year: 2023, cite: 'FDA approves Narcan 4 mg naloxone nasal spray for over-the-counter use. March 2023.' },
   { id: 'fda-cobenfy-2024', year: 2024, cite: 'FDA approves xanomeline and trospium chloride (Cobenfy), first antipsychotic with a non-dopamine-blocking mechanism. Sept 26, 2024.', url: 'https://www.fda.gov/news-events/press-announcements/fda-approves-drug-new-mechanism-action-treatment-schizophrenia' },
   { id: 'fda-approvals-2025', year: 2025, cite: 'FDA approvals 2025: esketamine monotherapy for TRD (Jan 21, 2025); lumateperone adjunctive MDD (Nov 6, 2025).' },
-  { id: 'fda-approvals-2026', year: 2026, cite: 'FDA approvals 2026: milsaperidone/Bysanti (Feb 20, 2026); centanafadine/Simtriyo for ADHD (Jul 24, 2026); olanzapine monthly subcutaneous LAI/Weltruza (Oct 9, 2026). Cytisinicline received a Complete Response Letter (Jun 20, 2026) — not approved.' },
+  { id: 'fda-approvals-2026', year: 2026, cite: 'FDA approvals 2026: milsaperidone/Bysanti (Feb 20, 2026); olanzapine monthly subcutaneous LAI/Weltruza (Oct 9, 2026). Cytisinicline received a Complete Response Letter (Jun 20, 2026) — not approved.' },
   { id: 'fda-pllr-2015', year: 2015, cite: 'FDA Pregnancy and Lactation Labeling Rule (PLLR): letter categories A/B/C/D/X removed and replaced with narrative risk summaries (effective 2015, phased through 2020).' },
 
   // Guidelines

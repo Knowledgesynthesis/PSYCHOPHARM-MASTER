@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, GraduationCap, ListChecks, Sparkles, Stethoscope, CheckCircle2 } from 'lucide-react';
 import { lessons } from '@/data/lessons';
+import { centanafadine, centanafadineIndication, centanafadineSchedule } from '@/data/centanafadine';
 import { questions } from '@/data/questions';
 import { cases } from '@/data/cases';
 import { allDrugs } from '@/data/drugs';
@@ -13,7 +14,7 @@ import { cn } from '@/utils/cn';
 
 const UPDATES = [
   { date: 'Oct 2026', text: 'Olanzapine monthly subcutaneous LAI (Weltruza) approved — no post-injection observation.' },
-  { date: 'Jul 2026', text: 'Centanafadine (Simtriyo) approved for ADHD ≥6 y.' },
+  { date: 'Jul–Oct 2026', text: `${centanafadine.name}: ${centanafadineIndication}. ${centanafadineSchedule}.` },
   { date: 'Jun 2026', text: 'Cytisinicline NOT approved (FDA Complete Response Letter).' },
   { date: 'Feb 2026', text: 'Milsaperidone (Bysanti) approved for schizophrenia and bipolar mania.' },
   { date: 'Nov 2025', text: 'Lumateperone approved as adjunct for MDD.' },
