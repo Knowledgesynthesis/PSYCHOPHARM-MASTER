@@ -24,6 +24,7 @@ const PRESETS: { label: string; ids: string[] }[] = [
   { label: 'Clozapine + smoking + benztropine', ids: ['clozapine', 'tobacco', 'benztropine'] },
   { label: 'Valproate + lamotrigine + OCP', ids: ['valproate', 'lamotrigine', 'estrogen-contraceptive'] },
   { label: 'Linezolid + escitalopram', ids: ['linezolid', 'escitalopram'] },
+  { label: 'Simtriyo + linezolid', ids: ['centanafadine', 'linezolid'] },
 ];
 
 const SEV_ORDER: Severity[] = ['contraindicated', 'major', 'moderate', 'minor'];
@@ -98,7 +99,7 @@ export default function InteractionsPage() {
         </ul>
         <p className="pt-1 text-xs text-muted">Want the mechanisms behind these rules? See <Link to="/learn/foundations" className="text-brand hover:underline">Foundations</Link>.</p>
       </Card>
-      <RefList className="mt-4" ids={['fda-ddi-table', 'crediblemeds', 'fda-opioid-benzo-2016', 'boyer-2005', 'gillman-2018', 'fda-label']} />
+      <RefList className="mt-4" ids={['fda-ddi-table', 'crediblemeds', 'fda-opioid-benzo-2016', 'boyer-2005', 'gillman-2018', 'fda-label', ...(ids.includes('centanafadine') ? ['fda-simtriyo-label'] : [])]} />
     </div>
   );
 }

@@ -44,6 +44,41 @@ try {
     await page.getByText('ADHD in adults and pediatric patients ' + scope, { exact: true }).waitFor({ state: 'visible' });
     await page.getByText('Current MAOI use or fewer than 14 days since stopping an MAOI', { exact: true }).waitFor({ state: 'visible' });
     for (const url of sources) await hasSource(url);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(new URL('/tools/switching', base).href);
+    await page.getByRole('button', { name: /Methylphenidate.*Centanafadine/i }).click();
+    await page.getByRole('heading', { name: /No routine stimulant overlap/ }).waitFor({ state: 'visible' });
+    assert.equal(await page.getByText('Timeline', { exact: true }).count(), 0);
+    await hasSource(sources[0]);
+
+    await load('/tools/switching?from=centanafadine&to=amphetamine');
+    await page.getByRole('heading', { name: /No routine stimulant overlap/ }).waitFor({ state: 'visible' });
+    assert.equal(await page.getByText('Timeline', { exact: true }).count(), 0);
+
+    await load('/tools/switching?from=phenelzine&to=centanafadine');
+    await page.getByRole('heading', { name: /Wait at least 14 days after the last MAOI dose/ }).waitFor({ state: 'visible' });
+    await load('/tools/switching?from=centanafadine&to=phenelzine');
+    await page.getByRole('heading', { name: /Do not overlap Simtriyo and an MAOI/ }).waitFor({ state: 'visible' });
+    assert.equal(await page.getByText(/days drug-free/i).count(), 0);
+
+    await page.goto(new URL('/tools/interactions', base).href);
+    await page.getByRole('button', { name: 'Simtriyo + linezolid' }).click();
+    const assertContra = async () => {
+      const card = page.locator('article').filter({ hasText: 'Simtriyo + MAOI: labeled contraindication' });
+      await card.getByText('Contraindicated', { exact: true }).waitFor({ state: 'visible' });
+      await card.getByText(/Wait at least 14 days after stopping the MAOI/).waitFor({ state: 'visible' });
+      await hasSource(sources[0]);
+    };
+    await assertContra();
+    for (const other of ['phenelzine', 'methylene-blue']) {
+      await load('/tools/interactions?ids=' + other + ',centanafadine');
+      await assertContra();
+    }
+    await load('/tools/interactions?ids=centanafadine,methylphenidate');
+    await page.locator('article').filter({ hasText: 'Simtriyo + CNS stimulant: cardiovascular risk' }).getByText('Major', { exact: true }).waitFor({ state: 'visible' });
+    assert.deepEqual(errors, []);
+    console.log('Simtriyo switching and interaction scenarios passed at ' + width + ' px.');
     await context.close();
     console.log('Home, References, ADHD lesson and Simtriyo card passed at ' + width + ' px.');
   }

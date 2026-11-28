@@ -12,7 +12,7 @@ const options = allDrugs
 
 const PRESETS: [string, string][] = [
   ['fluoxetine', 'phenelzine'], ['sertraline', 'escitalopram'], ['venlafaxine', 'sertraline'], ['olanzapine', 'aripiprazole'],
-  ['risperidone', 'clozapine'], ['valproate', 'lamotrigine'], ['alprazolam', 'clonazepam'], ['methadone', 'buprenorphine'], ['methylphenidate', 'atomoxetine'],
+  ['risperidone', 'clozapine'], ['valproate', 'lamotrigine'], ['alprazolam', 'clonazepam'], ['methadone', 'buprenorphine'], ['methylphenidate', 'atomoxetine'], ['methylphenidate', 'centanafadine'],
 ];
 
 const STRATEGY: Record<SwitchStrategy, { label: string; tone: 'red' | 'amber' | 'green' | 'violet' | 'brand' }> = {
@@ -75,13 +75,13 @@ export default function SwitchingPage() {
       </Card>
 
       {!plan ? (
-        <Callout tone="info" title="Choose two medications">Every combination returns a plan; MAOI, fluoxetine, clozapine, partial-agonist, benzodiazepine, lamotrigine and opioid switches use dedicated rules.</Callout>
+        <Callout tone="info" title="Choose two medications">Some pairs have a specific plan. For Simtriyo, the planner shows label-based precautions without inventing an overlap or dose schedule.</Callout>
       ) : (
         <div className="space-y-5" aria-live="polite">
           <Card className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={STRATEGY[plan.strategy].tone}>{STRATEGY[plan.strategy].label}</Badge>
-              {plan.washoutDays !== undefined && <Badge tone="red"><Timer className="h-3 w-3" aria-hidden />{plan.washoutDays} days drug-free</Badge>}
+              {plan.washoutDays !== undefined && <Badge tone="red"><Timer className="h-3 w-3" aria-hidden />{b?.id === 'centanafadine' ? `At least ${plan.washoutDays} days after MAOI` : `${plan.washoutDays} days drug-free`}</Badge>}
             </div>
             <h2 className="text-xl font-bold">{a!.name} → {b!.name}: {plan.headline}</h2>
             <p className="text-sm leading-relaxed text-fg/90">{plan.rationale}</p>
@@ -122,6 +122,7 @@ export default function SwitchingPage() {
               <Bullets items={plan.monitoring} />
             </Card>
           </div>
+          {(a?.id === 'centanafadine' || b?.id === 'centanafadine') && <RefList ids={['fda-simtriyo-label']} />}
           <div className="flex flex-wrap gap-2 text-sm">
             <Link className="chip" to={`/drug/${a!.id}`}>{a!.name} details</Link>
             <Link className="chip" to={`/drug/${b!.id}`}>{b!.name} details</Link>

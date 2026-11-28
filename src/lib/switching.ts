@@ -29,7 +29,7 @@ const isAntipsychotic = (d: Drug) => ['FGA', 'SGA', 'D2-partial', 'muscarinic'].
 const isPartial = (d: Drug) => d.cls === 'D2-partial';
 const strong2D6 = (d: Drug) => d.cyp?.inh?.['2D6'] === 'strong' || d.cyp?.inh?.['2D6'] === 'moderate';
 const HIGH_ACHOL_AP = new Set(['clozapine', 'olanzapine', 'quetiapine', 'chlorpromazine']);
-const STIM_NON = new Set(['atomoxetine', 'viloxazine', 'guanfacine-er', 'clonidine-er', 'centanafadine']);
+const STIM_NON = new Set(['atomoxetine', 'viloxazine', 'guanfacine-er', 'clonidine-er']);
 /** Drugs that must never overlap an MAOI */
 const maoiConflict = (d: Drug) =>
   isMaoi(d) || !!d.ix.sero || !!d.ix.symp || d.id === 'carbamazepine' || d.cls === 'stimulant' || d.id === 'buspirone';
@@ -46,6 +46,41 @@ const baseMonitoring = ['Target symptoms and relapse', 'Discontinuation symptoms
 export function planSwitch(a: Drug, b: Drug): SwitchPlan {
   if (a.id === b.id) {
     return { strategy: 'direct', headline: 'Same medication', rationale: 'Select two different medications.', phases: [], cautions: [], monitoring: [] };
+  }
+
+  // Simtriyo labeling gives an MAOI-to-Simtriyo interval, not a general switch schedule.
+  if (a.id === 'centanafadine' || b.id === 'centanafadine') {
+    const startingSimtriyo = b.id === 'centanafadine';
+    const other = startingSimtriyo ? a : b;
+    const monitoring = ['ADHD symptoms', 'Blood pressure and heart rate', 'Adverse effects and tolerability'];
+    if (isMaoi(other)) {
+      return startingSimtriyo
+        ? {
+            strategy: 'washout', washoutDays: 14, headline: 'Wait at least 14 days after the last MAOI dose',
+            rationale: 'Simtriyo is contraindicated with an MAOI. Its FDA label requires a minimum 14-day interval after stopping the MAOI before starting Simtriyo.',
+            phases: [], cautions: ['Do not overlap. Confirm the last MAOI dose and coordinate the switch with the prescriber.'], monitoring,
+          }
+        : {
+            strategy: 'specialist', headline: 'Do not overlap Simtriyo and an MAOI',
+            rationale: 'The Simtriyo label requires stopping Simtriyo before starting an MAOI. The 14-day rule in that label is for starting Simtriyo after an MAOI, not a universal reverse interval.',
+            phases: [], cautions: ['Check the incoming MAOI’s labeling and confirm timing with a pharmacist or prescriber; no automatic start date.'], monitoring,
+          };
+    }
+    const otherStimulant = other.cls === 'stimulant';
+    return {
+      strategy: 'specialist',
+      headline: otherStimulant ? 'No routine stimulant overlap' : 'No automatic switch schedule for Simtriyo',
+      rationale: otherStimulant
+        ? 'Simtriyo is a CNS stimulant. Combining it with another CNS stimulant raises the risk of cardiovascular adverse reactions, including increased blood pressure and heart rate. There is no label-based conversion or routine overlap schedule.'
+        : 'Simtriyo is a CNS stimulant with a distinct mechanism. Its FDA label does not supply a standard conversion or cross-taper for this pair.',
+      phases: [],
+      cautions: [
+        'Individualize stop and start timing with the prescriber; do not use a generic cross-taper or dose conversion.',
+        ...(startingSimtriyo && ['guanfacine-er', 'clonidine-er'].includes(other.id)
+          ? ['Plan a gradual taper of the α2 agonist to reduce the risk of rebound hypertension.'] : []),
+      ],
+      monitoring,
+    };
   }
 
   // ---------- MAOI rules (absolute) ----------

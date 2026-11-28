@@ -66,6 +66,12 @@ const id = (...ids: string[]) => (x: Agent) => ids.includes(x.id);
 /** Clinically specific pairs whose consequence is better described than by the generic CYP rule. */
 const PAIR_RULES: PairRule[] = [
   {
+    a: id('centanafadine'), b: (x) => x.cls === 'stimulant', severity: 'major',
+    title: 'Simtriyo + CNS stimulant: cardiovascular risk',
+    detail: 'The Simtriyo label notes greater risk of cardiovascular adverse reactions, including higher blood pressure and heart rate, when combined with another CNS stimulant.',
+    action: 'Do not assume routine overlap. If prescribed together, monitor for cardiovascular adverse reactions and reassess treatment if they occur.',
+  },
+  {
     a: id('valproate'), b: id('lamotrigine'), severity: 'major',
     title: 'Valproate doubles lamotrigine levels',
     detail: 'Valproate inhibits lamotrigine glucuronidation (~2× exposure, half-life ~70 h) — the main modifiable risk factor for SJS/TEN.',
@@ -198,6 +204,16 @@ export function checkInteractions(agents: Agent[]): Finding[] {
   for (const m of maois) {
     for (const o of uniq) {
       if (o.id === m.id) continue;
+      if (o.id === 'centanafadine') {
+        push(findings, {
+          severity: 'contraindicated',
+          title: 'Simtriyo + MAOI: labeled contraindication',
+          agents: [o.name, m.name],
+          detail: 'Combining these drugs can cause hypertensive crisis or serotonin syndrome. This includes linezolid and IV methylene blue.',
+          action: 'Do not combine. Wait at least 14 days after stopping the MAOI before starting Simtriyo. If an MAOI is needed while taking Simtriyo, the label directs stopping Simtriyo before the MAOI; confirm timing with the treating team.',
+        });
+        continue;
+      }
       const irreversible = m.ix.maoi === 'irreversible';
       if (o.ix.maoi && m.id < o.id) {
         push(findings, { severity: 'contraindicated', title: 'Two MAO inhibitors', agents: [m.name, o.name], detail: 'Combined MAO inhibition risks hypertensive crisis and serotonin syndrome.', action: 'Never combine; observe the 14-day washout.' });
