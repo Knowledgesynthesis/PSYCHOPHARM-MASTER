@@ -49,6 +49,25 @@ describe('drug data integrity', () => {
     expect(drugMap.bupropion.boxed?.join(' ')).toMatch(/removed in 2016/);
   });
 
+  it('shows the current Simtriyo schedule and both pediatric cutoffs', () => {
+    const drug = drugMap.centanafadine;
+    const lesson = lessons.find((item) => item.id === 'adhd');
+    const row = lesson?.table?.rows.find((item) => item[0] === 'Centanafadine (Simtriyo)');
+    expect(drug.className).toMatch(/CNS stimulant/);
+    expect(drug.schedule).toBe('U.S. Schedule III effective October 30, 2026');
+    for (const text of [drug.indications[0], drug.populations.pediatric, row?.[3]]) {
+      expect(text).toMatch(/ages 6 years and older and weighing at least 20 kg/);
+    }
+    expect(row?.[2]).toBe('Schedule III');
+    for (const ref of ['fda-simtriyo-label', 'dea-centanafadine-2026']) {
+      expect(drug.refs).toContain(ref);
+      expect(lesson?.refs).toContain(ref);
+      expect(referenceMap[ref].url).toMatch(/^https:\/\//);
+    }
+    expect(drug.contraindications.join(' ')).toMatch(/14 days/);
+    expect(drug.contraindications.join(' ')).toMatch(/Pheochromocytoma/);
+  });
+
   it('has label-correct MAOI washouts', () => {
     expect(drugMap.fluoxetine.washoutBeforeMaoiDays).toBe(35);
     expect(drugMap.vortioxetine.washoutBeforeMaoiDays).toBe(21);

@@ -1,10 +1,11 @@
 import { Library, ExternalLink } from 'lucide-react';
 import { references } from '@/data/references';
+import { centanafadine, centanafadineIndication, centanafadineSchedule } from '@/data/centanafadine';
 import { Card, PageHeader, SectionTitle } from '@/components/ui';
 
 const CHANGES: { date: string; title: string; detail: string }[] = [
   { date: 'Oct 2026', title: 'Olanzapine monthly subcutaneous LAI (Weltruza)', detail: 'Approved for schizophrenia; no loading dose, oral supplementation or post-injection observation (unlike IM Relprevv, which requires 3 h).' },
-  { date: 'Jul 2026', title: 'Centanafadine (Simtriyo) for ADHD', detail: 'Triple reuptake inhibitor approved for adults and children ≥6 y; boxed warnings for pediatric suicidality and abuse/misuse; DEA scheduling pending.' },
+  { date: 'Jul–Oct 2026', title: `${centanafadine.name} for ADHD`, detail: `FDA-approved for ${centanafadineIndication}. ${centanafadineSchedule}. Boxed warnings for pediatric suicidal ideation and behaviors, and abuse, misuse and addiction.` },
   { date: 'Jun 2026', title: 'Cytisinicline not approved', detail: 'FDA Complete Response Letter citing third-party manufacturing deficiencies; no efficacy/safety concerns cited. Resubmission planned.' },
   { date: 'Feb 2026', title: 'Milsaperidone (Bysanti)', detail: 'Iloperidone active metabolite approved for schizophrenia and acute bipolar I mania/mixed episodes; titration for orthostasis; CYP2D6 genotype-based dosing; QT caution.' },
   { date: 'Jan 2026', title: 'Telemedicine prescribing flexibilities extended', detail: 'DEA/HHS extended controlled-substance telemedicine flexibilities through Dec 31, 2026; the buprenorphine telemedicine final rule took effect Dec 31, 2025.' },

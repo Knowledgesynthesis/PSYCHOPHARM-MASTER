@@ -1,4 +1,5 @@
 import type { Drug } from '@/types';
+import { centanafadine, centanafadineIndication, centanafadineSchedule } from '@/data/centanafadine';
 
 const STIM_BOX =
   'High potential for abuse and misuse, which can lead to substance use disorder including addiction; misuse can result in overdose and death. Assess risk before prescribing and monitor throughout (FDA 2023 update)';
@@ -167,24 +168,28 @@ export const adhdAgents: Drug[] = [
     refs: ['fda-label', 'aap-adhd-2019'],
   },
   {
-    id: 'centanafadine', name: 'Centanafadine', brands: ['Simtriyo'], module: 'adhd', cls: 'SNDRI', className: 'Triple reuptake inhibitor',
+    id: 'centanafadine', name: 'Centanafadine', brands: ['Simtriyo'], module: 'adhd', cls: 'SNDRI', className: 'Triple reuptake inhibitor / CNS stimulant',
     mechanism: 'Norepinephrine, dopamine and serotonin reuptake inhibitor (exact mechanism in ADHD unclear).',
     receptors: { NET: '4', DAT: '3', SERT: '2' },
-    indications: ['ADHD in adults and children ≥6 y (≥20 kg)'],
+    indications: [centanafadineIndication],
     dosing: { start: 'Adults 210 mg every morning', target: 'Adults 210–280 mg', max: '280 mg/day (adults); pediatric weight/age-based', notes: 'Extended-release capsules 140, 210, 280 mg.' },
     halfLife: 'See labeling',
     metabolism: 'See labeling.',
-    schedule: 'Pending DEA scheduling',
+    schedule: centanafadineSchedule,
     boxed: ['Suicidal thoughts and behaviors in pediatric patients', 'Abuse, misuse and addiction'],
-    contraindications: ['See current labeling'],
+    contraindications: [
+      'Known hypersensitivity to centanafadine or any capsule ingredient',
+      'Current MAOI use or fewer than 14 days since stopping an MAOI',
+      'Pheochromocytoma or a history of pheochromocytoma',
+    ],
     adverse: { common: ['Decreased appetite', 'Nausea', 'Headache'], serious: ['Suicidality (pediatric)', 'Misuse potential'] },
-    interactions: ['Avoid MAOIs (monoamine reuptake inhibitor)', 'Serotonergic drugs: additive serotonergic effects'],
+    interactions: ['Do not combine with monoamine oxidase inhibitors (MAOIs); see FDA label sections 2.4, 4 and 7', 'Serotonergic drugs: additive serotonergic effects'],
     monitoring: ['Mood/suicidality (pediatric)', 'HR/BP', 'Misuse risk'],
-    populations: { pregnancy: 'No human data.', lactation: 'No data.', pediatric: 'Approved ≥6 y (≥20 kg).', geriatric: 'Not studied.', renal: 'See labeling.', hepatic: 'See labeling.' },
-    pearls: ['New 2026 option; no head-to-head data versus stimulants yet — stimulants remain first-line.'],
+    populations: { pregnancy: 'No human data.', lactation: 'No data.', pediatric: `Approved for ADHD in pediatric patients ${centanafadine.pediatricScope}.`, geriatric: 'Not studied.', renal: 'See labeling.', hepatic: 'See labeling.' },
+    pearls: ['FDA labeling classifies centanafadine as a CNS stimulant despite its distinct triple reuptake mechanism.'],
     profile: { activation: 2, gi: 2, dependence: 1 },
     ix: { sero: 1 },
     update: 'Approved Jul 2026',
-    refs: ['fda-label', 'fda-approvals-2026'],
+    refs: [centanafadine.labelRef, centanafadine.scheduleRef],
   },
 ];

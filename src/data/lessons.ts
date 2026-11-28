@@ -1,5 +1,6 @@
 import type { Lesson, ModuleId } from '@/types';
 import { COMPARISON_TABLE } from './toxidromes';
+import { centanafadine, centanafadineIndication } from './centanafadine';
 
 export const lessons: Lesson[] = [
   {
@@ -239,12 +240,12 @@ export const lessons: Lesson[] = [
         ['Viloxazine ER', 'Weeks', 'No', 'Non-controlled alternative'],
         ['Guanfacine ER', '1–2 weeks at dose', 'No', 'Tics, oppositional symptoms, stimulant add-on'],
         ['Clonidine ER', '1–2 weeks at dose', 'No', 'Sleep onset problems, tics'],
-        ['Centanafadine (2026)', 'See labeling', 'Pending', 'New option; no head-to-head data'],
+        [centanafadine.name, 'See FDA label', centanafadine.schedule, centanafadineIndication],
       ],
     },
     pitfalls: ['Abandoning stimulants after one class fails.', 'Routine ECG without indication.', 'Not tracking growth.', 'ER stimulants in children <6 y.', 'Not asking about diversion.', 'Stopping guanfacine or clonidine abruptly.'],
     compareIds: ['methylphenidate', 'amphetamine', 'lisdexamfetamine', 'atomoxetine', 'viloxazine', 'guanfacine-er', 'clonidine-er'],
-    refs: ['aap-adhd-2019', 'nice-adhd', 'cortese-2018', 'fda-stimulant-box-2023', 'fda-stimulant-under6-2025'],
+    refs: ['aap-adhd-2019', 'nice-adhd', 'cortese-2018', 'fda-stimulant-box-2023', 'fda-stimulant-under6-2025', centanafadine.labelRef, centanafadine.scheduleRef],
   },
   {
     id: 'sleep', title: 'Sleep medications', short: 'CBT-I first, then matching drug to insomnia type', color: 'indigo', icon: 'Moon', minutes: 12,
