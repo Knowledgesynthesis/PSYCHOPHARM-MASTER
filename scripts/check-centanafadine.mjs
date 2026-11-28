@@ -66,7 +66,7 @@ try {
     await page.getByRole('button', { name: 'Simtriyo + linezolid' }).click();
     const assertContra = async () => {
       const card = page.locator('article').filter({ hasText: 'Simtriyo + MAOI: labeled contraindication' });
-      await card.getByText('Contraindicated', { exact: true }).waitFor({ state: 'visible' });
+      await card.getByText(/^contraindicated$/i).waitFor({ state: 'visible' });
       await card.getByText(/Wait at least 14 days after stopping the MAOI/).waitFor({ state: 'visible' });
       await hasSource(sources[0]);
     };
@@ -76,7 +76,7 @@ try {
       await assertContra();
     }
     await load('/tools/interactions?ids=centanafadine,methylphenidate');
-    await page.locator('article').filter({ hasText: 'Simtriyo + CNS stimulant: cardiovascular risk' }).getByText('Major', { exact: true }).waitFor({ state: 'visible' });
+    await page.locator('article').filter({ hasText: 'Simtriyo + CNS stimulant: cardiovascular risk' }).getByText(/^major$/i).waitFor({ state: 'visible' });
     assert.deepEqual(errors, []);
     console.log('Simtriyo switching and interaction scenarios passed at ' + width + ' px.');
     await context.close();
