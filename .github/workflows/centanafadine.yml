@@ -1,4 +1,4 @@
-name: Centanafadine content checks
+name: Centanafadine content and tool checks
 
 on:
   pull_request:
@@ -11,6 +11,11 @@ on:
       - 'src/data/references.ts'
       - 'src/pages/HomePage.tsx'
       - 'src/pages/ReferencesPage.tsx'
+      - 'src/lib/interactions.ts'
+      - 'src/lib/switching.ts'
+      - 'src/pages/InteractionsPage.tsx'
+      - 'src/pages/SwitchingPage.tsx'
+      - 'src/tests/engines.test.ts'
       - 'scripts/check-centanafadine.mjs'
       - '.github/workflows/centanafadine.yml'
   workflow_dispatch:

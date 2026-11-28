@@ -23,6 +23,18 @@ describe('interaction engine — must-catch combinations', () => {
       expect(worst(['phenelzine', x])).toBe('contraindicated');
     }
   });
+  it.each(['phenelzine', 'tranylcypromine', 'selegiline-td', 'linezolid', 'methylene-blue'])('Simtriyo plus %s is a labeled contraindication in either order', (other) => {
+    for (const ids of [['centanafadine', other], [other, 'centanafadine']]) {
+      const findings = checkByIds(ids);
+      expect(findings[0]).toMatchObject({ severity: 'contraindicated', title: 'Simtriyo + MAOI: labeled contraindication' });
+      expect(findings[0].action).toContain('at least 14 days after stopping the MAOI before starting Simtriyo');
+      expect(findings.map((f) => f.action).join(' ')).not.toMatch(/if needed, use the lowest dose/i);
+    }
+  });
+  it.each(['methylphenidate', 'amphetamine', 'lisdexamfetamine'])('Simtriyo plus %s flags cardiovascular risk, not a contraindication', (other) => {
+    expect(worst(['centanafadine', other])).toBe('major');
+    expect(titles([other, 'centanafadine']).join()).toMatch(/cardiovascular risk/);
+  });
   it('linezolid + SSRI is major (FDA)', () => expect(worst(['linezolid', 'escitalopram'])).toBe('major'));
   it('lithium + MAOI is not flagged as contraindicated (recognized augmentation)', () => expect(sev(['lithium', 'phenelzine'])).not.toContain('contraindicated'));
   it('SSRI + tramadol → major serotonergic load', () => expect(titles(['sertraline', 'tramadol']).join()).toMatch(/major: Additive serotonergic/));
@@ -105,10 +117,29 @@ describe('switching engine', () => {
   it('valproate → lamotrigine uses the label conversion', () => {
     expect(plan('valproate', 'lamotrigine').headline).toMatch(/valproate schedule/);
   });
-  it('produces a plan with phases for every drug pair without throwing', () => {
+  it.each(['methylphenidate', 'amphetamine', 'lisdexamfetamine'])('Simtriyo and %s never receive an automatic overlap schedule', (other) => {
+    for (const p of [plan(other, 'centanafadine'), plan('centanafadine', other)]) {
+      expect(p).toMatchObject({ strategy: 'specialist', headline: 'No routine stimulant overlap', phases: [] });
+      expect(p.washoutDays).toBeUndefined();
+      expect(p.rationale).toContain('cardiovascular adverse reactions');
+    }
+    expect(plan('methylphenidate', 'atomoxetine').strategy).toBe('overlap-then-stop');
+  });
+  it('keeps the Simtriyo/MAOI washout directional and does not auto-taper other agents', () => {
+    expect(plan('phenelzine', 'centanafadine')).toMatchObject({ strategy: 'washout', washoutDays: 14, phases: [] });
+    const reverse = plan('centanafadine', 'phenelzine');
+    expect(reverse).toMatchObject({ strategy: 'specialist', phases: [] });
+    expect(reverse.washoutDays).toBeUndefined();
+    expect(plan('guanfacine-er', 'centanafadine').cautions.join()).toMatch(/rebound hypertension/);
+  });
+  it('returns a plan or an explicit clinician-directed caution for every pair', () => {
     for (const a of allDrugs) for (const b of allDrugs) {
       const p = planSwitch(a, b);
-      if (a.id !== b.id) expect(p.phases.length, `${a.id}→${b.id}`).toBeGreaterThan(0);
+      if (a.id === b.id || [a.id, b.id].includes('centanafadine')) {
+        expect(p.phases, `${a.id}→${b.id}`).toEqual([]);
+      } else {
+        expect(p.phases.length, `${a.id}→${b.id}`).toBeGreaterThan(0);
+      }
       for (const ph of p.phases) { expect(ph.a).toBeGreaterThanOrEqual(0); expect(ph.b).toBeLessThanOrEqual(100); }
     }
   });
