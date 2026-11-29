@@ -114,8 +114,18 @@ describe('switching engine', () => {
   it('antagonist → partial agonist uses plateau cross-taper', () => {
     expect(plan('olanzapine', 'aripiprazole').headline).toMatch(/keep the prior drug/);
   });
-  it('valproate → lamotrigine uses the label conversion', () => {
-    expect(plan('valproate', 'lamotrigine').headline).toMatch(/valproate schedule/);
+  it.each(['valproate', 'carbamazepine', 'lithium', 'sertraline', 'centanafadine'])('does not generate a lamotrigine timeline with %s in either direction', (other) => {
+    for (const p of [plan(other, 'lamotrigine'), plan('lamotrigine', other)]) {
+      expect(p).toMatchObject({ strategy: 'specialist', headline: 'No automatic lamotrigine switch schedule', phases: [] });
+      expect(p.washoutDays).toBeUndefined();
+    }
+  });
+  it('keeps lamotrigine initiation, withdrawal and epilepsy distinct', () => {
+    expect(plan('valproate', 'lamotrigine').rationale).toMatch(/even at low.*after valproate is discontinued/);
+    expect(plan('lamotrigine', 'valproate').rationale).toMatch(/may require reduction/);
+    expect(plan('carbamazepine', 'lamotrigine').rationale).toMatch(/epilepsy.*separate.*abrupt/);
+    expect(plan('lamotrigine', 'carbamazepine').rationale).toMatch(/does not provide a conversion ratio/);
+    expect(plan('valproate', 'lamotrigine').cautions.join(' ')).toMatch(/more than five.*not a fixed number of days.*potential benefits clearly outweigh/);
   });
   it.each(['methylphenidate', 'amphetamine', 'lisdexamfetamine'])('Simtriyo and %s never receive an automatic overlap schedule', (other) => {
     for (const p of [plan(other, 'centanafadine'), plan('centanafadine', other)]) {
@@ -135,7 +145,7 @@ describe('switching engine', () => {
   it('returns a plan or an explicit clinician-directed caution for every pair', () => {
     for (const a of allDrugs) for (const b of allDrugs) {
       const p = planSwitch(a, b);
-      if (a.id === b.id || [a.id, b.id].includes('centanafadine')) {
+      if (a.id === b.id || [a.id, b.id].some((id) => id === 'centanafadine' || id === 'lamotrigine')) {
         expect(p.phases, `${a.id}→${b.id}`).toEqual([]);
       } else {
         expect(p.phases.length, `${a.id}→${b.id}`).toBeGreaterThan(0);

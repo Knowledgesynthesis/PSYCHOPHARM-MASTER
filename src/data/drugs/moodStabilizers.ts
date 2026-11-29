@@ -1,4 +1,5 @@
 import type { Drug } from '@/types';
+import { lamotrigineLabel, lamotriginePriorRash, lamotrigineRestart } from '../lamotrigine';
 
 export const moodStabilizers: Drug[] = [
   {
@@ -135,13 +136,13 @@ export const moodStabilizers: Drug[] = [
   {
     id: 'lamotrigine', name: 'Lamotrigine', brands: ['Lamictal'], module: 'mood-stabilizers', cls: 'anticonvulsant', className: 'Anticonvulsant mood stabilizer',
     mechanism: 'Blocks voltage-gated Na+ channels, reducing glutamate release.',
-    indications: ['Bipolar I maintenance (delays mood episodes, mainly depressive)', 'Epilepsy'],
+    indications: ['Adult bipolar I maintenance (delays mood episodes)', 'Epilepsy'],
     offLabel: ['Acute bipolar depression (modest effect)'],
     dosing: {
-      start: '25 mg/day weeks 1–2 → 50 mg/day weeks 3–4 → 100 mg week 5 → 200 mg week 6',
-      target: '200 mg/day (100 mg with valproate; 400 mg with inducers)',
+      start: 'Immediate-release adult bipolar I maintenance: select the FDA Table 5 starting schedule by co-medication',
+      target: 'Adult bipolar maintenance target depends on co-medications (FDA Table 5)',
       max: '400 mg/day bipolar (with inducers)',
-      notes: 'With valproate: halve (25 mg every other day to start). With inducers: double. Use the Lamotrigine tool.',
+      notes: 'Use the label’s regimen-specific schedule, not a dose multiplier. Adult bipolar initiation, medication withdrawal and epilepsy have separate instructions.',
     },
     halfLife: '25–33 h (~14 h with inducers; ~70 h with valproate)',
     metabolism: 'Glucuronidation (UGT1A4).',
@@ -154,7 +155,7 @@ export const moodStabilizers: Drug[] = [
     },
     interactions: ['Valproate: ~2× lamotrigine', 'Carbamazepine, phenytoin, rifampin: ~50% ↓', 'Estrogen-containing contraceptives: ~50% ↓ (rise in the pill-free week)', 'Stopping an inducer or estrogen → levels rise'],
     monitoring: ['Rash, especially weeks 2–8 of titration', 'No routine labs', 'ECG if cardiac disease'],
-    switching: ['If ≥5 half-lives are missed (~5 days), re-titrate from the starting dose'],
+    switching: [lamotrigineRestart, lamotriginePriorRash],
     populations: {
       pregnancy: 'Lowest-risk mood stabilizer (~2–3% malformations, near baseline; EURAP 2.9%). Clearance rises 2–3× in pregnancy — monitor levels/symptoms; reduce postpartum.',
       lactation: 'Infant levels ~30–50% of maternal; generally acceptable; monitor for rash, apnea.',
@@ -171,6 +172,6 @@ export const moodStabilizers: Drug[] = [
     ],
     profile: { sedation: 0, weight: 0, sexual: 0, gi: 1 },
     ix: {},
-    refs: ['fda-label', 'fda-lamotrigine-2021', 'eurap-2018', 'canmat-bd-2018'],
+    refs: [lamotrigineLabel.ref, 'fda-lamotrigine-2021', 'eurap-2018', 'canmat-bd-2018'],
   },
 ];

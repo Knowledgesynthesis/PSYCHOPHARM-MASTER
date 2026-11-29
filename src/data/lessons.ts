@@ -1,3 +1,4 @@
+import { lamotrigineLabel, lamotrigineRestart } from './lamotrigine';
 import type { Lesson, ModuleId } from '@/types';
 import { COMPARISON_TABLE } from './toxidromes';
 import { centanafadine, centanafadineIndication } from './centanafadine';
@@ -95,6 +96,7 @@ export const lessons: Lesson[] = [
       { title: 'Acute mania', body: 'First-line monotherapy (CANMAT/ISBD 2018): lithium, quetiapine, divalproex, asenapine, aripiprazole, paliperidone, risperidone, cariprazine. Severe or inadequate response: an SGA plus lithium or divalproex. Stop antidepressants and stimulants.' },
       { title: 'Bipolar depression', body: 'FDA-approved: quetiapine, lurasidone, cariprazine, lumateperone, olanzapine–fluoxetine. CANMAT first-line also includes lithium and lamotrigine. Antidepressant monotherapy is not recommended in bipolar I.' },
       { title: 'Maintenance', body: 'Lithium is the gold standard (best relapse and suicide prevention). Alternatives: quetiapine, aripiprazole (mania prevention), lamotrigine (depression prevention), divalproex, asenapine.' },
+      { title: 'Lamotrigine: starting is not switching', body: 'For adult bipolar I maintenance, the immediate-release label separates initiation by co-medication (Table 5) from dose adjustment after withdrawal (Table 6). Epilepsy has separate pathways.', bullets: [lamotrigineRestart] },
       { title: 'Lithium in practice', body: 'Narrow therapeutic index and renal elimination define its safety.', bullets: ['12-h trough levels 5–7 days after any change.', 'Sick-day rule: hold lithium during vomiting, diarrhea or inability to drink; restart when well.', 'Interactions: NSAIDs, thiazides, ACE inhibitors, ARBs ↑ levels.', 'Long-term: hypothyroidism, hyperparathyroidism, nephrogenic DI, slow eGFR decline.'] },
       { title: 'Teratogenicity ranking', body: 'Valproate (~10%, plus IQ/autism risk) > carbamazepine (~5.5%) > lithium (cardiac ~2.4% vs 1.2%) ≈ lamotrigine (~2.9%, near baseline).' },
       { title: 'Not mood stabilizers', body: 'Gabapentin and topiramate failed bipolar trials; oxcarbazepine evidence is weak.' },
@@ -125,7 +127,7 @@ export const lessons: Lesson[] = [
     pitfalls: ['Lamotrigine for acute mania.', 'Rapid lamotrigine titration or ignoring valproate co-therapy.', 'Random (non-trough) lithium levels.', 'NSAIDs for a patient on lithium.', 'Valproate in someone who could become pregnant without counseling and contraception.', 'Forgetting that carbamazepine causes contraceptive failure.', 'Stopping lithium abruptly.'],
     compareIds: ['lithium', 'valproate', 'carbamazepine', 'lamotrigine', 'quetiapine', 'lurasidone'],
     toolLinks: [{ to: '/tools/calculators?tab=lithium', label: 'Lithium level interpreter' }, { to: '/tools/calculators?tab=lamotrigine', label: 'Lamotrigine titration' }],
-    refs: ['canmat-bd-2018', 'nice-bipolar', 'igsli-2019', 'eurap-2018', 'patorno-2017', 'extrip-2015'],
+    refs: [lamotrigineLabel.ref, 'canmat-bd-2018', 'nice-bipolar', 'igsli-2019', 'eurap-2018', 'patorno-2017', 'extrip-2015'],
   },
   {
     id: 'antipsychotics', title: 'Antipsychotics', short: 'FGAs, SGAs, partial agonists, clozapine and non-D2 agents', color: 'rose', icon: 'Brain', minutes: 25,

@@ -1,4 +1,4 @@
-name: Centanafadine content and tool checks
+name: Medication content and tool checks
 
 on:
   pull_request:
@@ -6,6 +6,12 @@ on:
     branches: [main]
     paths:
       - 'src/data/centanafadine.ts'
+      - 'src/data/lamotrigine.ts'
+      - 'src/data/drugs/moodStabilizers.ts'
+      - 'src/data/questions.ts'
+      - 'src/lib/calculators.ts'
+      - 'src/pages/CalculatorsPage.tsx'
+      - 'scripts/check-lamotrigine.mjs'
       - 'src/data/drugs/adhd.ts'
       - 'src/data/lessons.ts'
       - 'src/data/references.ts'
@@ -49,11 +55,12 @@ jobs:
             sleep 1
           done
           node scripts/check-centanafadine.mjs http://127.0.0.1:4173
+          node scripts/check-lamotrigine.mjs http://127.0.0.1:4173
       - name: Verify public Vercel site
         if: github.ref == 'refs/heads/main'
         run: |
           for i in {1..12}; do
-            if node scripts/check-centanafadine.mjs https://psychopharm-master.vercel.app; then exit 0; fi
+            if node scripts/check-centanafadine.mjs https://psychopharm-master.vercel.app && node scripts/check-lamotrigine.mjs https://psychopharm-master.vercel.app; then exit 0; fi
             sleep 15
           done
           exit 1

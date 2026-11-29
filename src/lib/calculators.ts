@@ -135,7 +135,7 @@ export function interpretAnc(anc: number, pop: AncPopulation, months: number): A
   return { category: 'BEN severe neutropenia (<500/µL)', severity: 'severe', action: 'Interrupt clozapine; hematology consultation. Do not rechallenge unless benefits clearly outweigh risks.', monitoring: 'Daily until ≥500/µL, then three times weekly until at or above the patient\'s baseline.' };
 }
 
-// ---------------- Lamotrigine ----------------
+// ---------------- Immediate-release lamotrigine, adult bipolar I maintenance initiation (FDA Table 5) ----------------
 export type LamotrigineRegimen = 'mono' | 'valproate' | 'inducer';
 export const LAMOTRIGINE_SCHEDULES: Record<LamotrigineRegimen, { weeks: string; dose: string }[]> = {
   mono: [

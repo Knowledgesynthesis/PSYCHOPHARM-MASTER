@@ -7,6 +7,7 @@ import {
 } from '@/lib/calculators';
 import { Badge, Bullets, Callout, Card, PageHeader, RefList, Segmented } from '@/components/ui';
 import { cn } from '@/utils/cn';
+import { lamotrigineLabel, lamotriginePriorRash, lamotrigineRestart } from '@/data/lamotrigine';
 
 type Tab = 'qtc' | 'lithium' | 'anc' | 'lamotrigine' | 'benzo' | 'ciwa' | 'cows';
 const TABS: { value: Tab; label: string }[] = [
@@ -124,21 +125,33 @@ function Anc() {
 }
 
 function Lamotrigine() {
-  const [reg, setReg] = useState<LamotrigineRegimen>('mono');
+  const [reg, setReg] = useState<LamotrigineRegimen | 'review'>('review');
   return (
     <div className="grid gap-5 md:grid-cols-2">
       <Card className="space-y-4">
-        <p className="text-sm font-medium">Co-medication</p>
-        <Segmented label="Regimen" value={reg} onChange={setReg} options={[{ value: 'mono', label: 'None / other' }, { value: 'valproate', label: 'With valproate' }, { value: 'inducer', label: 'With inducer' }]} />
-        <ol className="divide-y divide-line">
-          {LAMOTRIGINE_SCHEDULES[reg].map((s) => <li key={s.weeks} className="flex justify-between gap-3 py-2.5 text-sm"><span className="font-medium">{s.weeks}</span><span>{s.dose}</span></li>)}
-        </ol>
-        <p className="text-xs text-muted">Inducers: carbamazepine, phenytoin, phenobarbital, primidone, rifampin. Estrogen-containing contraceptives lower levels ~50% (higher maintenance doses may be needed).</p>
+        <h2 className="text-lg font-semibold">Immediate-release lamotrigine: adult bipolar I maintenance</h2>
+        <p className="text-sm text-muted">Starting schedules from FDA Table 5, not for pediatric dosing, epilepsy, extended-release products, medication switching or selecting a restart dose.</p>
+        <Segmented label="Co-medication" value={reg} onChange={setReg} options={[
+          { value: 'review', label: 'Uncertain / mixed regimen' },
+          { value: 'mono', label: 'Neither valproate nor a listed inducer' },
+          { value: 'valproate', label: 'Valproate without a listed inducer' },
+          { value: 'inducer', label: 'Listed inducer without valproate' },
+        ]} />
+        <div aria-live="polite">
+          {reg === 'review' ? (
+            <Callout tone="info" title="Confirm the regimen">No schedule is shown until you select a label column. If co-medications are unclear, have changed, or include both valproate and an inducer, review the full label with a pharmacist or prescriber.</Callout>
+          ) : (
+            <ol className="divide-y divide-line" aria-label="FDA Table 5 starting schedule">
+              {LAMOTRIGINE_SCHEDULES[reg].map((s) => <li key={s.weeks} className="flex justify-between gap-3 py-2.5 text-sm"><span className="font-medium">{s.weeks}</span><span>{s.dose}</span></li>)}
+            </ol>
+          )}
+        </div>
+        <p className="text-xs text-muted">Listed inducers: carbamazepine, phenytoin, phenobarbital, primidone, rifampin and lopinavir/ritonavir. Estrogen-containing products and atazanavir/ritonavir have separate label instructions; do not select the inducer column solely on that basis.</p>
       </Card>
       <div className="space-y-3">
-        <Callout tone="danger" title="Rash rules">Any rash during titration → stop unless clearly unrelated. Highest risk weeks 2–8, with valproate, rapid escalation and in children.</Callout>
-        <Callout tone="warn" title="Restart rule">If ≥5 half-lives are missed (~5 days), re-titrate from week 1.</Callout>
-        <Callout tone="info" title="Pregnancy">Clearance rises 2–3× — monitor and adjust; reduce promptly after delivery.</Callout>
+        <Callout tone="danger" title="Serious rash">The label advises stopping at the first sign of rash unless clearly unrelated to lamotrigine. Get prompt medical evaluation. {lamotriginePriorRash}</Callout>
+        <Callout tone="warn" title="Restart after interruption">{lamotrigineRestart}</Callout>
+        <Callout tone="info" title="Changing co-medications?">These are initiation schedules, not cross-tapers. The label separately addresses dose adjustments after co-medication withdrawal in adult bipolar disorder (Table 6) and specific epilepsy conversions (section 2.3).</Callout>
       </div>
     </div>
   );
@@ -240,7 +253,7 @@ export default function CalculatorsPage() {
       {tab === 'benzo' && <Benzo />}
       {tab === 'ciwa' && <Scale key="ciwa" items={CIWA_ITEMS} band={ciwaBand} max={67} title="CIWA-Ar" />}
       {tab === 'cows' && <Scale key="cows" items={COWS_ITEMS} band={cowsBand} max={48} title="COWS" />}
-      <RefList className="mt-6" ids={{ qtc: ['crediblemeds'], lithium: ['igsli-2019', 'extrip-2015'], anc: ['fda-label', 'fda-clozapine-rems-2025'], lamotrigine: ['fda-label', 'fda-lamotrigine-2021'], benzo: ['bzd-taper-2025', 'fda-benzo-box-2020'], ciwa: ['ciwa-1989', 'asam-aws-2020'], cows: ['cows-2003', 'asam-oud-2020'] }[tab]} />
+      <RefList className="mt-6" ids={{ qtc: ['crediblemeds'], lithium: ['igsli-2019', 'extrip-2015'], anc: ['fda-label', 'fda-clozapine-rems-2025'], lamotrigine: [lamotrigineLabel.ref, 'fda-lamotrigine-2021'], benzo: ['bzd-taper-2025', 'fda-benzo-box-2020'], ciwa: ['ciwa-1989', 'asam-aws-2020'], cows: ['cows-2003', 'asam-oud-2020'] }[tab]} />
     </div>
   );
 }
