@@ -1,4 +1,5 @@
 import type { Drug } from '@/types';
+import { lamotriginePriorRash, lamotrigineRestart } from '@/data/lamotrigine';
 import { checkInteractions, toAgent } from './interactions';
 
 export type SwitchStrategy = 'washout' | 'cross-taper' | 'direct' | 'stop-wait-start' | 'overlap-then-stop' | 'specialist';
@@ -46,6 +47,33 @@ const baseMonitoring = ['Target symptoms and relapse', 'Discontinuation symptoms
 export function planSwitch(a: Drug, b: Drug): SwitchPlan {
   if (a.id === b.id) {
     return { strategy: 'direct', headline: 'Same medication', rationale: 'Select two different medications.', phases: [], cautions: [], monitoring: [] };
+  }
+
+  // Drug names alone cannot determine a lamotrigine conversion or discontinuation schedule.
+  if (a.id === 'lamotrigine' || b.id === 'lamotrigine') {
+    const starting = b.id === 'lamotrigine';
+    const other = starting ? a : b;
+    const rationale = other.id === 'valproate'
+      ? (starting
+        ? 'Valproate slows lamotrigine clearance even at low valproate doses. The adult bipolar label separates initiation with valproate (Table 5) from adjusting an established lamotrigine dose after valproate is discontinued (Table 6). Neither table supplies a blanket valproate taper.'
+        : 'Adding valproate slows lamotrigine clearance and may require reduction of an existing lamotrigine dose. A switch away from lamotrigine still requires an indication-specific discontinuation plan.')
+      : other.id === 'carbamazepine'
+        ? (starting
+          ? 'Carbamazepine speeds lamotrigine clearance. Lamotrigine exposure can rise after carbamazepine is withdrawn; adult bipolar adjustment after withdrawal and epilepsy conversion are separate label pathways. Neither justifies abrupt carbamazepine discontinuation.'
+          : 'Adding carbamazepine speeds lamotrigine clearance. That does not provide a conversion ratio or a schedule for stopping lamotrigine.')
+        : 'Lamotrigine initiation, interruption and discontinuation depend on the indication, formulation, current doses and other medications. Adult bipolar maintenance and epilepsy have different label pathways.';
+    return {
+      strategy: 'specialist',
+      headline: 'No automatic lamotrigine switch schedule',
+      rationale,
+      phases: [],
+      cautions: [
+        'Confirm indication, formulation, current doses, recent interruptions and the complete medication list with the prescriber or pharmacist.',
+        'Do not use this tool to stop an antiseizure medication abruptly; urgent safety concerns require clinician-directed action.',
+        ...(starting ? [lamotrigineRestart, lamotriginePriorRash] : []),
+      ],
+      monitoring: ['Rash or hypersensitivity if starting lamotrigine', 'Loss of seizure or mood control', 'Tolerability as exposure changes'],
+    };
   }
 
   // Simtriyo labeling gives an MAOI-to-Simtriyo interval, not a general switch schedule.
@@ -257,35 +285,6 @@ export function planSwitch(a: Drug, b: Drug): SwitchPlan {
   }
 
   // ---------- Mood stabilizers ----------
-  if (b.id === 'lamotrigine' && a.id === 'valproate') {
-    return {
-      strategy: 'cross-taper',
-      headline: 'Lamotrigine on the valproate schedule, then withdraw valproate',
-      rationale: 'Valproate doubles lamotrigine levels. Titrate lamotrigine with the valproate schedule to 100 mg, then step valproate down while raising lamotrigine (label conversion).',
-      phases: [
-        { label: 'Weeks 1–6', a: 100, b: 50, note: 'Lamotrigine 25 mg every other day → 100 mg/day by week 6.' },
-        { label: 'Week 7', a: 50, b: 50, note: 'Keep lamotrigine 100 mg; reduce valproate by ≤500 mg/day per week (to 500 mg/day).' },
-        { label: 'Week 8', a: 25, b: 75, note: 'Lamotrigine 150 mg; valproate 250 mg/day.' },
-        { label: 'Week 9', a: 0, b: 100, note: 'Stop valproate; lamotrigine 200 mg/day.' },
-      ],
-      cautions: ['Any rash during titration: stop lamotrigine unless clearly unrelated.'],
-      monitoring: ['Rash', 'Mood (lamotrigine protects mainly against depression)'],
-    };
-  }
-  if (b.id === 'lamotrigine' && a.id === 'carbamazepine') {
-    return {
-      strategy: 'cross-taper',
-      headline: 'Lamotrigine on the inducer schedule, then withdraw carbamazepine',
-      rationale: 'Carbamazepine halves lamotrigine levels; titrate to 400 mg, then stop carbamazepine and step lamotrigine down as induction wears off.',
-      phases: [
-        { label: 'Weeks 1–7', a: 100, b: 100, note: 'Lamotrigine 50 mg/day → 400 mg/day (inducer schedule).' },
-        { label: 'Week 8', a: 0, b: 100, note: 'Stop carbamazepine; lamotrigine stays 400 mg.' },
-        { label: 'Weeks 9–10', a: 0, b: 60, note: 'Lamotrigine 300 mg (week 9) → 200 mg (week 10).' },
-      ],
-      cautions: ['Other co-medications also rise as induction resolves over ~2 weeks.'],
-      monitoring: ['Rash', 'Dizziness/diplopia as levels rise'],
-    };
-  }
   if (a.id === 'lithium') {
     return crossTaper(a, b, 'Overlap, then taper lithium over ≥2–4 weeks', 'Abrupt lithium discontinuation sharply raises early relapse (especially mania) and suicide risk.', ['Never stop lithium abruptly unless toxic.'], 4);
   }

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Repeat, AlertTriangle, Activity, ArrowLeftRight, Timer } from 'lucide-react';
 import { allDrugs, getDrug } from '@/data/drugs';
+import { lamotrigineLabel } from '@/data/lamotrigine';
 import { planSwitch, switchableModules, type SwitchStrategy } from '@/lib/switching';
 import AgentPicker from '@/components/AgentPicker';
 import { Badge, Bullets, Callout, Card, PageHeader, RefList, SectionTitle } from '@/components/ui';
@@ -75,7 +76,7 @@ export default function SwitchingPage() {
       </Card>
 
       {!plan ? (
-        <Callout tone="info" title="Choose two medications">Some pairs have a specific plan. For Simtriyo, the planner shows label-based precautions without inventing an overlap or dose schedule.</Callout>
+        <Callout tone="info" title="Choose two medications">Select a pair to review the switch. Some combinations show label-linked safety guidance rather than a dosing timeline.</Callout>
       ) : (
         <div className="space-y-5" aria-live="polite">
           <Card className="space-y-3">
@@ -122,6 +123,7 @@ export default function SwitchingPage() {
               <Bullets items={plan.monitoring} />
             </Card>
           </div>
+          {[a?.id, b?.id].includes('lamotrigine') && <RefList ids={[lamotrigineLabel.ref]} />}
           {(a?.id === 'centanafadine' || b?.id === 'centanafadine') && <RefList ids={['fda-simtriyo-label']} />}
           <div className="flex flex-wrap gap-2 text-sm">
             <Link className="chip" to={`/drug/${a!.id}`}>{a!.name} details</Link>

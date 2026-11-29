@@ -1,8 +1,10 @@
 import type { Reference } from '@/types';
+import { lamotrigineLabel } from './lamotrigine';
 import { centanafadine, centanafadineIndication, centanafadineSchedule } from './centanafadine';
 
 export const references: Reference[] = [
   // Labeling & regulatory
+  { id: lamotrigineLabel.ref, year: 2025, cite: 'FDA. Lamictal immediate-release prescribing information. Boxed warning, sections 2.1, 2.3, 2.4 (Tables 5 and 6), and 12.3.', url: lamotrigineLabel.url },
   { id: centanafadine.labelRef, year: 2026, cite: `FDA. Simtriyo prescribing information: ${centanafadineIndication}. See sections 1, 2.4 and 4.`, url: centanafadine.labelUrl },
   { id: centanafadine.scheduleRef, year: 2026, cite: `DEA. Centanafadine: ${centanafadineSchedule} (91 FR 68470).`, url: centanafadine.scheduleUrl },
   { id: 'fda-label', year: 2026, cite: 'FDA prescribing information (current versions via DailyMed / Drugs@FDA).', url: 'https://dailymed.nlm.nih.gov' },
